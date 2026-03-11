@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "For smooth page transitions and beautiful entry animations"
+  "lucide-react": "For beautiful consistent medical and UI icons"
+  "clsx": "For conditional class merging"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "date-fns": "For formatting timestamps in the UI"
+
+images:
+  - path: "artifacts/ai-doctor/public/images/medical-hero.png"
+    description: "Abstract, soft glowing medical cross symbol integrated into a sleek, modern geometric tech background. Calming blues and whites, professional clinical AI theme, extremely high quality, 8k resolution, smooth gradients."
+    aspect_ratio: "16:9"
+  - path: "artifacts/ai-doctor/public/images/logo.png"
+    description: "Minimalist, premium logo mark for an AI doctor app. Combining a stylized medical cross with a subtle neural network or digital node motif. Blue and teal colors, transparent background."
+    aspect_ratio: "1:1"
+
+notes:
+  - Assuming standard Shadcn UI components are pre-generated in src/components/ui
+  - Using generated API hooks from @workspace/api-client-react

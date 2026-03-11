@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Doctor API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: diagnosis
+    description: AI-powered disease prediction
 paths:
   /healthz:
     get:
@@ -24,6 +25,67 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /diagnosis/predict:
+    post:
+      operationId: predictDisease
+      tags: [diagnosis]
+      summary: Predict diseases from symptoms
+      description: Takes user symptoms and health parameters, returns probability-ranked disease predictions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiagnosisRequest"
+      responses:
+        "200":
+          description: Disease predictions returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiagnosisResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /diagnosis/symptoms:
+    get:
+      operationId: listSymptoms
+      tags: [diagnosis]
+      summary: List all known symptoms
+      description: Returns all symptoms the model can process
+      responses:
+        "200":
+          description: Symptom list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SymptomsListResponse"
+
+  /diagnosis/report:
+    post:
+      operationId: generateReport
+      tags: [diagnosis]
+      summary: Generate a health report
+      description: Generates a downloadable health report from a prior diagnosis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportRequest"
+      responses:
+        "200":
+          description: PDF report generated (base64 encoded)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +96,174 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    DiagnosisRequest:
+      type: object
+      properties:
+        symptoms:
+          type: array
+          items:
+            type: string
+          description: List of symptom names the user is experiencing
+        age:
+          type: integer
+          minimum: 0
+          maximum: 120
+          description: Patient age in years
+        gender:
+          type: string
+          enum: [male, female, other]
+          description: Patient gender
+        bloodPressure:
+          type: string
+          enum: [low, normal, high]
+          description: Patient blood pressure status
+        symptomText:
+          type: string
+          description: Free-text symptom description from user
+      required:
+        - symptoms
+
+    DiseasePrediction:
+      type: object
+      properties:
+        disease:
+          type: string
+          description: Predicted disease name
+        probability:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Probability score (0-1)
+        severity:
+          type: string
+          enum: [low, moderate, high, critical]
+          description: Severity level of the disease
+        description:
+          type: string
+          description: Brief description of the disease
+        medications:
+          type: array
+          items:
+            type: string
+          description: Suggested medications or treatments
+        requiresProfessional:
+          type: boolean
+          description: Whether professional consultation is strongly recommended
+        precautionaryAdvice:
+          type: array
+          items:
+            type: string
+          description: Precautionary advice for the patient
+      required:
+        - disease
+        - probability
+        - severity
+        - description
+        - medications
+        - requiresProfessional
+        - precautionaryAdvice
+
+    DiagnosisResponse:
+      type: object
+      properties:
+        diagnosisId:
+          type: string
+          description: Unique ID for this diagnosis session
+        predictions:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiseasePrediction"
+          description: Probability-ranked disease predictions
+        topDiagnosis:
+          $ref: "#/components/schemas/DiseasePrediction"
+        matchedSymptoms:
+          type: array
+          items:
+            type: string
+          description: Symptoms matched from input
+        timestamp:
+          type: string
+          format: date-time
+        disclaimer:
+          type: string
+          description: Medical disclaimer text
+      required:
+        - diagnosisId
+        - predictions
+        - topDiagnosis
+        - matchedSymptoms
+        - timestamp
+        - disclaimer
+
+    SymptomsListResponse:
+      type: object
+      properties:
+        symptoms:
+          type: array
+          items:
+            type: string
+          description: All known symptoms
+        categories:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          description: Symptoms grouped by body system/category
+      required:
+        - symptoms
+        - categories
+
+    ReportRequest:
+      type: object
+      properties:
+        diagnosisId:
+          type: string
+        patientName:
+          type: string
+        predictions:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiseasePrediction"
+        symptoms:
+          type: array
+          items:
+            type: string
+        age:
+          type: integer
+        gender:
+          type: string
+        timestamp:
+          type: string
+      required:
+        - diagnosisId
+        - predictions
+        - symptoms
+        - timestamp
+
+    ReportResponse:
+      type: object
+      properties:
+        reportId:
+          type: string
+        pdfBase64:
+          type: string
+          description: Base64-encoded PDF content
+        filename:
+          type: string
+      required:
+        - reportId
+        - pdfBase64
+        - filename
