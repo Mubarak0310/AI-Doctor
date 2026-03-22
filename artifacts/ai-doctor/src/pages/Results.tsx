@@ -81,7 +81,7 @@ export default function Results() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-transparent pb-20">
       {/* Disclaimer Modal blocks view until accepted */}
       <DisclaimerModal />
 
@@ -89,36 +89,40 @@ export default function Results() {
       <div className={disclaimerAccepted ? "opacity-100 transition-opacity duration-1000" : "opacity-0 blur-sm pointer-events-none"}>
         
         {/* Header */}
-        <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <Button variant="ghost" className="text-slate-600 hover:text-slate-900 pl-0" onClick={handleStartOver}>
+        <header className="fixed top-0 w-full z-50 glass border-b border-border">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <Button variant="ghost" className="text-muted-foreground hover:text-foreground pl-0 font-bold" onClick={handleStartOver}>
               <ArrowLeft className="w-4 h-4 mr-2" />
               New Analysis
             </Button>
-            <div className="flex items-center gap-2 font-display font-semibold text-primary">
-              <Stethoscope className="w-5 h-5" />
-              AI Doctor Results
+            <div className="flex items-center gap-2">
+              <div className="p-2 bg-primary/10 rounded-xl">
+                <Stethoscope className="w-5 h-5 text-primary" />
+              </div>
+              <span className="font-display font-black text-xl tracking-tighter gradient-text hidden sm:block">
+                DIAGNOSIS REPORT
+              </span>
             </div>
-            <div className="text-xs text-slate-400 font-medium hidden sm:block">
+            <div className="text-[10px] font-black uppercase tracking-widest opacity-40">
               ID: {diagnosisResult.diagnosisId.substring(0,8)}
             </div>
           </div>
         </header>
 
-        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-24">
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 space-y-8 pb-24">
           
           {/* Top Level Warnings */}
           {topMatch.requiresProfessional && (
             <motion.div 
               initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-              className="bg-red-50 border border-red-200 rounded-2xl p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-sm"
+              className="bg-red-500/10 backdrop-blur-md border border-red-500/20 rounded-[2rem] p-6 flex flex-col sm:flex-row items-start sm:items-center gap-6 shadow-xl"
             >
-              <div className="p-3 bg-red-100 rounded-full shrink-0">
-                <ShieldAlert className="w-6 h-6 text-red-600" />
+              <div className="p-4 bg-red-500/20 rounded-2xl shrink-0">
+                <ShieldAlert className="w-8 h-8 text-red-500" />
               </div>
               <div className="flex-1">
-                <h3 className="text-red-900 font-bold text-lg">Professional Consultation Strongly Advised</h3>
-                <p className="text-red-800 text-sm mt-1">
+                <h3 className="text-red-500 font-black text-xl uppercase tracking-tight">Clinical Alert: Professional Consultation Required</h3>
+                <p className="text-red-500/80 text-sm mt-1 font-medium">
                   The analyzed symptoms indicate a potentially serious condition. Please seek medical attention from a qualified healthcare provider immediately.
                 </p>
               </div>
@@ -128,9 +132,9 @@ export default function Results() {
           {/* Top Match Card */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }}
-            className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden"
+            className="glass rounded-[3rem] shadow-2xl overflow-hidden border-white/20"
           >
-            <div className="bg-gradient-to-br from-primary/5 to-white p-6 sm:p-8 border-b border-slate-100">
+            <div className="bg-gradient-to-br from-primary/10 via-transparent to-transparent p-8 sm:p-12 border-b border-white/10">
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
@@ -149,13 +153,13 @@ export default function Results() {
                   <span className="text-4xl font-display font-bold text-primary">
                     {(topMatch.probability * 100).toFixed(0)}%
                   </span>
-                  <span className="text-sm font-medium text-slate-500 uppercase tracking-wider mt-1">Probability</span>
-                  <Progress value={topMatch.probability * 100} className="h-2 w-full mt-3 bg-slate-100" />
+                  <span className="text-[10px] font-black uppercase tracking-widest opacity-40 mt-1">Match Accuracy</span>
+                  <Progress value={topMatch.probability * 100} className="h-2 w-full mt-4 bg-primary/20" />
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10">
               
               {/* Medications */}
               <div className="p-6 sm:p-8">
@@ -202,11 +206,11 @@ export default function Results() {
           {/* Action Bar */}
           <motion.div 
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="flex flex-col sm:flex-row gap-4 justify-between items-center p-6 bg-white rounded-2xl shadow-sm border border-slate-200"
+            className="flex flex-col sm:flex-row gap-6 justify-between items-center p-8 glass rounded-[2rem] shadow-xl"
           >
-            <div className="text-sm text-slate-500 flex items-center gap-2">
+            <div className="text-xs font-bold uppercase tracking-widest opacity-50 flex items-center gap-2">
               <FileCheck2 className="w-4 h-4" />
-              Generated on {format(new Date(diagnosisResult.timestamp), "MMM d, yyyy 'at' h:mm a")}
+              Generated {format(new Date(diagnosisResult.timestamp), "MMM d, yyyy")}
             </div>
             <Button 
               onClick={handleDownloadReport} 
@@ -231,9 +235,9 @@ export default function Results() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {otherMatches.map((match, idx) => (
-                  <div key={idx} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-                    <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-bold text-slate-900">{match.disease.replace(/_/g, ' ')}</h4>
+                  <div key={idx} className="glass p-6 rounded-3xl border-white/10 hover:shadow-primary/5 transition-all">
+                    <div className="flex justify-between items-start mb-4">
+                      <h4 className="font-bold text-lg">{match.disease.replace(/_/g, ' ')}</h4>
                       <span className="px-2 py-1 bg-slate-100 text-slate-700 text-xs font-bold rounded-md">
                         {(match.probability * 100).toFixed(0)}%
                       </span>

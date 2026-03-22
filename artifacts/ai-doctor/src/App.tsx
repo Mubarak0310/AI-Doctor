@@ -5,7 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { DiagnosisProvider } from "@/context/DiagnosisContext";
 
 // Pages
-import Home from "@/pages/Home";
+import Landing from "@/pages/Landing";
+import Analyze from "@/pages/Analyze";
 import Results from "@/pages/Results";
 import NotFound from "@/pages/not-found";
 
@@ -21,7 +22,8 @@ const queryClient = new QueryClient({
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={Landing} />
+      <Route path="/analyze" component={Analyze} />
       <Route path="/results" component={Results} />
       <Route component={NotFound} />
     </Switch>

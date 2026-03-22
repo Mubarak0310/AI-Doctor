@@ -24,7 +24,7 @@ router.post("/predict", async (req, res) => {
     const body = PredictDiseaseBody.parse(req.body);
     const diagnosisId = `DX-${randomUUID().split("-")[0].toUpperCase()}-${Date.now()}`;
 
-    const predictions = predictDiseases(
+    const predictions = await predictDiseases(
       body.symptoms,
       body.age,
       body.gender,
